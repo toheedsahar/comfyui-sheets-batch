@@ -1,0 +1,9 @@
+credentials/*.json
+Output/*.png
+Output/*.jpg
+__pycache__/
+*.pyc
+.env
+*.db
+*.db-shm
+*.db-wal
