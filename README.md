@@ -70,6 +70,15 @@ comfyui-sheets-batch/
 └── Output/              # Generated images saved here
 ```
 
+## Tests
+
+```
+pip install pytest -r requirements.txt
+python -m pytest -q
+```
+
+The tests run the real workflow code against a small fake ComfyUI server (no GPU, no Google account needed). They check the prompts reach the right workflow nodes, files are saved with the right names, and error messages from ComfyUI are readable. They run on every push.
+
 ## Config Options
 
 | Setting | Default | Description |

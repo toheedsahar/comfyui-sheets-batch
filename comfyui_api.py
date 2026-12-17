@@ -30,9 +30,30 @@ def queue_prompt(workflow: dict) -> str:
         data=payload,
         headers={"Content-Type": "application/json"}
     )
-    with urllib.request.urlopen(req) as resp:
-        result = json.loads(resp.read())
+    try:
+        with urllib.request.urlopen(req) as resp:
+            result = json.loads(resp.read())
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"ComfyUI rejected the workflow: {_error_detail(e)}") from None
     return result["prompt_id"]
+
+
+def _error_detail(err: urllib.error.HTTPError) -> str:
+    """Pull the readable message out of a ComfyUI error response."""
+    raw = err.read().decode("utf-8", errors="replace")
+    try:
+        body = json.loads(raw)
+    except ValueError:
+        return raw[:200] or f"HTTP {err.code}"
+    error = body.get("error")
+    message = error.get("message", "") if isinstance(error, dict) else str(error or "")
+    details = error.get("details", "") if isinstance(error, dict) else ""
+    node_errors = body.get("node_errors") or {}
+    parts = [p for p in (message, details) if p]
+    for node_id, info in node_errors.items():
+        for e in info.get("errors", []):
+            parts.append(f"node {node_id}: {e.get('message', '')} {e.get('details', '')}".strip())
+    return "; ".join(parts) or f"HTTP {err.code}"
 
 
 def wait_for_completion(prompt_id: str) -> dict:
